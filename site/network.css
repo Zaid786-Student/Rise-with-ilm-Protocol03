@@ -6,7 +6,10 @@
 #mapSVG{background:radial-gradient(#213a50 1px,transparent 1px) 0 0/18px 18px,#081322;width:100%;height:clamp(330px,53vh,690px);margin:10px 0;touch-action:none;cursor:grab;border-radius:10px}
 #mapSVG text{font-size:14px;fill:#edf5ff;paint-order:stroke;stroke:#0c1623;stroke-width:3px;stroke-linejoin:round}
 #mapSVG g[tabindex]{cursor:pointer}
-#mapSVG g[tabindex]:hover circle{stroke:white;stroke-width:3px}
+#mapSVG g[tabindex]:hover .riskRing,#mapSVG g[tabindex]:focus .riskRing{stroke-width:5;fill:#263d57}
+.ringKey{display:flex;gap:7px 15px;flex-wrap:wrap;font-size:12px;margin-bottom:10px}
+.ringKey span{display:inline-flex;align-items:center;gap:6px}
+.ringKey span:before{content:"";width:9px;height:9px;border:2px solid var(--ring);border-radius:50%}
 #mapSVG g[tabindex]:hover path{stroke-opacity:1}
 #mapDetails{max-height:72vh;overflow:auto}
 #mapDetails button{width:100%;margin-top:8px;text-align:left}

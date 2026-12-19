@@ -6,6 +6,7 @@ function networkAsOf(index,seconds,alertsOnly){
  }
  return links
 }
+const ringColors=['#4ee6ad','#ffe16b','#ff9c43','#ff536c']
 function openNetwork(){
  pause();stopTrace()
  const anchor=rows[current]
@@ -21,7 +22,9 @@ function openNetwork(){
  <svg id="mapSVG" viewBox="0 0 900 590" aria-label="Directed payment network">
  <defs>${['#63dfc1','#ff907f'].map((color,i)=>`<marker id="head${i}" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="${color}" d="M0 1L11 6L0 11Z"/></marker>`).join('')}</defs>
  <g id="world"></g></svg>
- <div class="mapKey"><span class="good">→ Below threshold</span><span class="warn">→ Flagged transfer</span><span class="blue">◉ Selected account</span></div>
+ <div class="ringKey">${bandNames.map((label,i)=>'<span style="--ring:'+ringColors[i]+'">'+label+'</span>').join('')}</div>
+ <div class="mapKey"><span>◌ Selected account</span><span class="good">→ Below threshold</span><span class="warn">→ Flagged transfer</span></div>
+ <p>Each ring shows the highest risk score on that account’s visible transfers. It does not label the account as fraudulent. Arrows use the adjustable alert cutoff.</p>
  <p>Drag accounts or pan the grid. Wheel to zoom. Select an account to inspect its payments. Thicker arrows indicate more value. Coral means at least one flagged payment on that link.</p>
  </div><aside id="mapDetails"></aside></div>`
  document.body.append(dlg);dlg.showModal()
@@ -61,6 +64,12 @@ function openNetwork(){
   $('netStats').textContent=coords.size+' accounts · '+shown.length+' visible payments'
   fit();draw();details()
  }
+ function peakFor(id){
+  const linked=shown.filter(i=>rows[i].user===id||rows[i].target===id)
+  if(!linked.length)return {color:'#8da1b6',label:'No visible transfers',score:'—'}
+  const top=linked.reduce((a,b)=>predictions[a].hybrid>=predictions[b].hybrid?a:b)
+  return {color:ringColors[bandOf(top)],label:bandNames[bandOf(top)].split(' · ')[0],score:predictions[top].hybrid.toFixed(1)}
+ }
  function draw(){
   world.innerHTML=edges.map((edge,j)=>{
    const [x,y]=coords.get(edge.a),[X,Y]=coords.get(edge.b)
@@ -74,19 +83,23 @@ function openNetwork(){
    <path fill="none" stroke="${color}" stroke-opacity=".78" stroke-width="${1+Math.min(5,Math.sqrt(edge.amount/6000))}" marker-end="url(#head${+edge.flag})" d="${d}"/>
    ${edge.ids.includes(current)||edges.length<=8?`<text x="${mx}" y="${my-9}" text-anchor="middle">${money(edge.amount)}</text>`:''}</g>`
   }).join('')+[...coords].map(([id,[x,y]])=>{
-   const head=id===selected,role=id===anchor.user?'Sender':id===anchor.target?'Recipient':null
+   const peak=peakFor(id),head=id===selected,role=id===anchor.user?'Sender':id===anchor.target?'Recipient':null
    return `<g transform="translate(${x} ${y})" data-account="${id}" role="button" tabindex="0" aria-label="View ${id}">
-    <circle r="33" fill="${head?'#263e68':'#153043'}" stroke="${head?'#97baff':'#46718c'}" stroke-width="${head?3:1.5}"/>
-    <text text-anchor="middle" y="5">${id}</text>${role?`<text text-anchor="middle" y="51">${role}</text>`:''}</g>`
+    <title>${id} · ${peak.label} · peak visible risk ${peak.score}</title>
+    <circle class="riskRing" r="33" fill="#102337" stroke="${peak.color}" stroke-width="3.5"/>
+    ${head?'<circle r="39" fill="none" stroke="#eaf3ff" stroke-width="2" stroke-dasharray="4 4"/>':''}
+    <text text-anchor="middle" y="-4" style="font-size:12px">${id}</text>
+    <text text-anchor="middle" y="16" style="fill:${peak.color};font-weight:bold">${peak.score}</text>${role?`<text text-anchor="middle" y="51">${role}</text>`:''}</g>`
   }).join('')
  }
  function details(edge){
   const list=edge?edge.ids:indices.filter(i=>rows[i].user===selected||rows[i].target===selected)
+  const peak=peakFor(selected)
   const income=list.filter(i=>rows[i].target===selected)
   const total=ids=>money(ids.reduce((v,i)=>v+rows[i].amount,0))
   $('mapDetails').innerHTML=`<small>${edge?'DIRECTED LINK':'ACCOUNT ACTIVITY'}</small>
   <h2>${edge?edge.a+' → '+edge.b:selected}</h2>
-  ${edge?`<div class="big">${total(list)}</div>`:`<div class="line">Received <b class="good">${total(income)}</b></div>
+  ${edge?`<div class="big">${total(list)}</div>`:`<div class="line">Peak visible risk <b style="color:${peak.color}">${peak.label} · ${peak.score}</b></div><div class="line">Received <b class="good">${total(income)}</b></div>
    <div class="line">Sent <b>${total(list.filter(i=>rows[i].user===selected))}</b></div>
    <div class="line">Distinct senders <b>${new Set(income.map(i=>rows[i].user)).size}</b></div>
    <button id="recenter" class="primary">Explore this account ↗</button>`}
