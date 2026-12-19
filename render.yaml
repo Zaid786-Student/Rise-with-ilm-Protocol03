@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: fraudlens-ai
+    runtime: static
+    buildCommand: node verify.cjs
+    staticPublishPath: ./site
