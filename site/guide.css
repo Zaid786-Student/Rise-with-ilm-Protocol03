@@ -1,0 +1,45 @@
+.learnActions,.learnHead,.guidePick,.aiResult,.tourActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.learnActions button,.guidePick button{font-size:13px;padding:8px 12px}
+#takeTour,.guidePick [aria-pressed=true]{background:#153c3b;color:#7ff5d5;border-color:#327970}
+#learn{color:var(--ink);background:#0b1624;border:1px solid #354862;border-radius:18px;padding:0 24px 24px;width:min(940px,96vw);max-width:96vw;max-height:94vh}
+#learn::backdrop{background:#030811e8}
+.learnHead{position:sticky;top:0;z-index:1;padding:16px 0;background:#0b1624;justify-content:space-between;border-bottom:1px solid var(--border)}
+.learnHead h2{font-size:24px;margin:0}
+.guidePick{margin:16px auto;justify-content:center}
+.aiFlow,.aiExplain,.aiTrain{background:#0e1a29;border:1px solid var(--border);padding:18px;border-radius:14px;margin-top:16px}
+.aiOrigin,.aiFeatures{text-align:center}
+.aiOrigin strong{display:block;font-size:23px;color:var(--green)}
+.aiFeatures{margin-top:16px;border-top:1px solid #294050;padding-top:14px}
+.aiOrigin span,.aiFeatures div{color:#b3c4da;font-size:13px}
+.aiEngines,.bench,.timeSplit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.aiEngines>div,.bench>div{background:#142437;border:1px solid #2b435d;border-radius:10px;padding:14px}
+.aiEngines>div{border-top:3px solid var(--tone)}
+.aiEngines strong{color:var(--tone);font-size:22px}
+.aiEngines p,.aiFlow p{margin-bottom:0}
+.calc{font:14px Consolas,monospace;margin:10px 0 0;color:#bed0e5}
+.fork{display:block;width:100%;height:30px;fill:none;stroke:#55879e;stroke-width:1.6}
+.aiResult{justify-content:space-evenly;border-radius:12px;border:1px solid #35626a;background:#0b292f;padding:12px}
+.aiResult .big{margin:0}
+.contrib>div{display:grid;grid-template-columns:1fr 2fr 60px;align-items:center;gap:12px;padding:7px 0}
+.contrib b{text-align:right;font:14px Consolas,monospace}
+.zero{position:relative;height:13px;background:linear-gradient(90deg,#142336 49.7%,#7697a8 49.7% 50.3%,#142336 50.3%);border-radius:5px}
+.zero i{position:absolute;height:100%;border-radius:3px}
+.timeSplit{grid-template-columns:4fr 1fr 1fr;gap:4px}
+.timeSplit div{background:#233c60;padding:10px;font-size:12px;border-radius:5px}
+.timeSplit div:nth-child(2){background:#534323}.timeSplit div:last-child{background:#15504b}
+.timeSplit b{display:block;font-size:16px}
+.bench{grid-template-columns:1fr 1fr}
+.bench b{display:block;margin-bottom:8px}
+.touring{padding-bottom:45vh}
+.tourDialog{padding-bottom:45vh!important}
+.tourDialog .learnHead{position:static}
+#tourShield{position:fixed;inset:0;background:#01081133;z-index:5000}
+.tourFocus{outline:2px solid #61f5cb;outline-offset:4px;box-shadow:0 0 0 7px #52e3bf22;border-radius:12px}
+#tourDock{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:min(930px,96vw);z-index:5001;background:#102034;border:1px solid #415c78;box-shadow:0 14px 60px #000b;border-radius:16px;padding:17px 21px;display:flex;align-items:center;gap:20px;overflow:hidden}
+.tourCopy{flex:1}.tourCopy h2{margin:4px 0 0;font-size:20px}.tourCopy small{color:#76f6d3}.tourCopy p{margin:5px 0;color:#cad7e9;font-size:14px}
+.tourProgress{position:absolute;bottom:0;left:0;height:4px;background:var(--green)}
+@media(max-width:1050px){header{flex-wrap:wrap;padding:10px 4% 0}nav{order:3;width:100%;justify-content:center}nav button{padding:10px}}
+@media(max-width:740px){#tourDock{flex-direction:column;gap:6px;padding:12px 14px;bottom:6px;align-items:stretch;max-height:53vh;overflow:auto}.tourActions{justify-content:flex-end}.tourCopy h2{font-size:16px}.tourCopy p{font-size:13px}
+#learn{padding:0 10px 16px}.learnHead h2{font-size:17px}.guidePick button,.learnActions button{font-size:12px;padding:7px}.learnActions{gap:4px}
+.aiFlow,.aiExplain,.aiTrain{padding:10px}.aiEngines,.bench{grid-template-columns:100%}.aiEngines>div{padding:8px 10px}.calc{display:inline-block;margin:0 8px}.aiEngines strong{font-size:15px}.aiEngines p{margin:4px 0;font-size:12px}.fork{height:14px}.fork path{d:path("M300 0V32")}.contrib>div{grid-template-columns:100px 1fr 50px;font-size:12px;gap:6px}.timeSplit{grid-template-columns:repeat(3,1fr)}.timeSplit div{padding:6px}.aiResult{font-size:12px}}
+@media(max-width:460px){header{gap:6px;padding:8px 8px 0}.logo{font-size:16px;gap:3px}.logo svg{width:23px}.learnActions button{font-size:11px;padding:7px 6px}nav button{padding:10px 6px}}
