@@ -1,23 +1,34 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FraudLens AI · Investigation desk</title><link rel="stylesheet" href="style.css"></head>
+<title>FraudLens AI · Investigation desk</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="monitor.css"></head>
 <body><header><div class="logo"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><circle cx="17" cy="17" r="13"/><path d="M26 26L37 37M6 18h7l3-7 4 13 3-6h6"/></svg>FraudLens <em>AI</em></div>
 <nav><button class="active" data-page="desk">Monitor</button><button data-page="case">Investigate</button><button data-page="report">Performance</button><button data-page="lab">Lab</button></nav>
 <small>● &nbsp; SIMULATED INR</small></header>
 <main>
 <div class="top"><div><small>RISK OPERATIONS &nbsp; / &nbsp; <span id="sectionNo">01</span></small><h1 id="title">Payment monitor</h1></div>
 <div class="controls"><button id="example">Trace ₹1,48,000 ↗</button><button id="play" class="primary">▶ Resume replay</button><select id="speed" aria-label="Replay speed"><option value="1500">1×</option><option value="500">3×</option><option value="150">10×</option></select></div></div>
-<div class="threshold"><label for="cut">Alert threshold &nbsp;<b id="level">27</b></label><input type="range" min="1" max="100" value="27" id="cut"><span id="effect"></span><button id="reset">Reset</button></div>
+<div class="threshold"><label for="cut" title="Scores at or above this value enter review. Test metrics cover all 8,356 payments.">Alert threshold &nbsp;<b id="level">27</b></label><input type="range" min="1" max="100" value="27" id="cut"><span id="effect"></span><button id="reset">Reset</button></div>
 <section id="desk">
+<div class="top scope"><div class="controls" id="ranges" aria-label="Monitor time range">
+<button data-hours="1">1H</button><button data-hours="6">6H</button><button data-hours="24" aria-pressed="true">24H</button><button data-hours="168">7D</button></div>
+<span id="period"></span><small id="asof"></small></div>
 <div id="cards" class="grid"></div>
-<div class="columns">
-<article><h2>Payment activity <small>LAST 24 SIMULATED HOURS</small></h2><div id="trend"></div></article>
-<article><h2>Review queue</h2><div id="queue"></div></article>
-</div>
-<article><h2>Transaction stream <span id="clock"></span></h2>
+<div class="columns monitor">
+<article id="market"><div class="top"><h2>Payment activity</h2><div class="controls">
+<select id="mode" aria-label="Chart metric"><option value="value">Money flow</option><option value="count">Payment volume</option><option value="risk">Risk trends</option></select>
+<select id="style" aria-label="Chart style"><option value="curve">Smooth</option><option value="line">Trading line</option><option value="sum">Cumulative</option></select>
+<button id="zoom" title="Zoom into the most recent half of the chart" aria-label="Zoom into latest data">＋</button>
+<button id="expand" title="Expand chart" aria-label="Expand chart">⛶</button></div></div>
+<div id="legend"></div><div id="plot" tabindex="0" role="group" aria-label="Payment chart. Arrow keys move across intervals. Enter filters the table."><div id="trend"></div><div id="cursor" hidden></div><div id="tip" hidden></div></div>
+<div class="top"><span id="hint"></span><button id="spike">Inspect peak ↘</button></div></article>
+<article><h2>Risk distribution</h2><div id="donut"></div><div id="bands"></div></article></div>
+<article class="pipe"><h2>Latest payment <small id="lastId"></small></h2><div id="steps"></div></article>
+<article class="waiting"><h2>Review queue <small>NEWEST UNREVIEWED ALERTS</small></h2><div id="queue"></div></article>
+<article id="stream"><h2>Transaction stream <span id="clock"></span></h2>
+<button id="clearSlice" hidden></button>
 <div class="filters"><input id="search" type="search" placeholder="Search ID, account or city" aria-label="Search payments"><select id="filter" aria-label="Filter payments"><option>All payments</option><option>Alerts</option><option>Reviewed</option></select><button id="restart">↺ Restart stream</button></div>
 <div class="scroll"><table><thead><tr><th>Transaction</th><th>Time</th><th>Sender → Recipient</th><th>City</th><th>Channel</th><th>Amount</th><th>Risk / 100</th><th>Review</th></tr></thead><tbody id="table"></tbody></table></div><button id="more">Load earlier payments</button></article>
 </section>
 <section id="case" hidden></section><section id="report" hidden></section>
 <section id="lab" hidden></section><footer>Rise_with_ilm &nbsp; / &nbsp; CV-P03-031 &nbsp; · &nbsp; Synthetic data only. Scores prioritize manual review. No payments are blocked.</footer>
-</main><script src="ledger.js"></script><script src="model.js"></script><script src="trace.js"></script><script src="performance.js"></script><script src="lab.js"></script><script src="app.js"></script></body></html>
+</main><script src="ledger.js"></script><script src="model.js"></script><script src="trace.js"></script><script src="performance.js"></script><script src="lab.js"></script><script src="app.js"></script><script src="monitor.js"></script></body></html>

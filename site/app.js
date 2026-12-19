@@ -18,6 +18,7 @@ function list(){
  let ids=[],q=$('search').value.trim().toLowerCase()
  for(let i=end-1;i>=0;i--){
    const r=rows[i]
+   if(slice&&(r.t<slice.start||r.t>=slice.until||(slice.band!=null&&bandOf(i)!==slice.band)))continue
    if($('filter').value==='Alerts'&&predictions[i].hybrid<limit)continue
    if($('filter').value==='Reviewed'&&!reviews[r.id])continue
    if(q&&![r.id,r.user,r.target,r.city].join(' ').toLowerCase().includes(q))continue
@@ -29,23 +30,6 @@ function list(){
    const r=rows[i]
    return `<tr data-i="${i}"><td>${action(i,r.id)}</td><td>${stamp(r.t)}</td><td>${r.user} → ${r.target}</td><td>${r.city}</td><td>${r.method}</td><td>${money(r.amount)}</td><td>${risk(i)}</td><td>${attr(reviews[r.id]?.status||(predictions[i].hybrid>=limit?'Flagged':'Below threshold'))}</td></tr>`
  }).join('')||'<tr><td colspan="8">No matching payments in this part of the replay.</td></tr>'
-}
-function desk(){
- const alerts=[],bins=Array.from({length:24},()=>[0,0]),last=rows[end-1].t
- let total=0,truth=0
- for(let i=0;i<end;i++){
-  const r=rows[i],flag=predictions[i].hybrid>=limit
-  if(flag&&!reviews[r.id])alerts.push(i)
-  total+=r.amount;truth+=r.label
-  const k=23-Math.floor((last-r.t)/3600)
-  if(k>=0){bins[k][0]++;bins[k][1]+=+flag}
- }
- $('clock').textContent=stamp(last)+' IST'
- $('cards').innerHTML=card('PAYMENTS',end.toLocaleString(),'of 8,356 in replay')+card('TOTAL VALUE',money(total),'Replayed transfers')+card('OPEN ALERTS',alerts.length,'Awaiting review','warn')+card('FRAUD RATE',pct(truth/end),'Simulation labels','good')
- const max=Math.max(...bins.map(b=>b[0]),1)
- $('trend').innerHTML=`<svg class="chart" viewBox="0 0 650 185">${[0,1,2,3].map(j=>`<path stroke="#243549" d="M36 ${15+j*45}H650"/><text x="3" y="${19+j*45}">${Math.round(max*(3-j)/3)}</text>`).join('')}${bins.map(([n,f],i)=>`<g><title>${24-i}h ago · ${n} payments · ${f} alerts</title><rect x="${40+i*25.3}" y="${150-135*n/max}" width="17" height="${135*n/max}" rx="3" fill="#44c9b0"/><rect x="${40+i*25.3}" y="${150-135*f/max}" width="17" height="${135*f/max}" fill="#ff907f"/></g>`).join('')}<text x="36" y="174">−24h</text><text x="327" y="174">−12h</text><text x="612" y="174">Now</text></svg><span class="good">● Below threshold</span> &nbsp; <span class="warn">● Flagged</span>`
- $('queue').innerHTML=alerts.reverse().slice(0,4).map(i=>`<div class="line">${action(i,rows[i].id)}<span>${money(rows[i].amount)}</span>${risk(i)} ↗</div>`).join('')||'No pending alerts'
- list()
 }
 function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ Resume replay'}
 function show(p){
@@ -114,17 +98,14 @@ document.addEventListener('click',e=>{
 })
 $('play').onclick=()=>{
  if(timer){pause();return}
- if(end>=rows.length){end=1;current=0;backStack=[]}
+ clearSlice();if(end>=rows.length){end=1;current=0;backStack=[]}
  show('desk');$('play').textContent='Ⅱ Pause replay'
  timer=setInterval(()=>{if(end<rows.length){end++;desk()}if(end===rows.length)pause()},+$('speed').value)
 }
 $('speed').onchange=()=>{if(timer){pause();$('play').click()}}
-$('restart').onclick=()=>{pause();end=1;current=0;backStack=[];desk()}
+$('restart').onclick=()=>{pause();clearSlice();$('search').value='';$('filter').value='All payments';end=1;current=0;backStack=[];desk()}
 $('search').oninput=$('filter').onchange=()=>{count=30;list()}
 $('more').onclick=()=>{count+=30;list()}
 $('example').onclick=()=>{backStack=[];openCase(examples[0])}
 $('cut').oninput=()=>{limit=+$('cut').value;updateThreshold();if(page==='case')$('amount').oninput();else if(page==='report')report();else if(page==='lab')simulate();else desk()}
 $('reset').onclick=()=>{$('cut').value=27;$('cut').oninput()}
-show('desk')
-
-
