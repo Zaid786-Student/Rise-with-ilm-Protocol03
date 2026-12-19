@@ -14,15 +14,19 @@ So we built two versions of this payment into our simulation. One is labelled fr
 
 On **8,356 simulated test payments**, FraudLens flagged **141 of 167 frauds**. Compared with rules alone, that meant **18 more frauds caught and 41 more false alarms**. We built the dashboard so an analyst could see what that trade-off looks like, one payment at a time.
 
-## Try the investigation
+**For judges with one minute** — [open FraudLens](https://fraudlens-ai-n205.onrender.com/) and select **60-sec tour**. If you have another minute, compare the two payments below. The genuine one is the harder test.
 
-Open the [dashboard](https://fraudlens-ai-n205.onrender.com/) and choose **60-sec tour** for a guided walkthrough. To investigate on your own, follow these steps.
+## Try the investigation
 
 1. Choose **Trace ₹1,48,000** and start **Replay transfers**. Watch the four credits arrive before the outgoing payment.
 2. Open **Explore network** and select **Past hour**. Click a sender to see its transfers. The ring around an account shows the highest risk among its visible payments. It doesn't establish that the account holder committed fraud.
 3. Close the network and compare **Case A** with **Case B**. Under **What if?**, change the amount to ₹500 in each case. The original payments stay intact.
 4. Save a review, then choose **Print case / PDF**. The report keeps your decision separate from the model's score and excludes hypothetical changes.
 5. Open **Performance** and move the cutoff from 27 to 50. Watch how many genuine payments leave the queue and how many frauds slip through.
+
+6. Click **Suggested cutoff** to restore 27. Choose **Export alerts as CSV** in Performance. At 27 you’ll get 244 rows. At 50 you’ll get 147. The file covers the full test set, regardless of where replay has paused. It includes component scores and triggered rules, and leaves out analyst notes and ground-truth labels.
+
+The colour button beside the tour switches between four dark themes. Your browser remembers the choice. Risk colours stay consistent.
 
 ## The two payments
 
@@ -123,7 +127,7 @@ The nine signals cover spending relative to the sender's average, payment count 
 | Isolation forest | Uses 48 trees trained on genuine examples. Shorter isolation paths indicate more unusual payments. | 11.99 |
 | **Total** | **Review priority out of 100** | **96.99** |
 
-We fixed the weights before evaluation. The combined score is a review signal. It isn't a calibrated probability of fraud.
+We chose logistic regression because we can trace its output back to individual features and reproduce the calculation in a browser. We fixed the hybrid weights before evaluation. The combined score is a review signal. It isn't a calibrated probability of fraud.
 
 ### What the explanation means
 
@@ -133,7 +137,9 @@ These contributions are in **log-odds**. Adding them to the baseline gives the c
 
 ## What we found
 
-We generated 50,220 fictional payments over 90 days with a fixed random seed of 31. We split the ledger by time so the benchmark covers payments later than the ones used to train the models.
+We generated 50,220 fictional payments over 90 days with a fixed random seed of 31. The generator gives 1,000 fictional senders a home city, a spending scale and six familiar contacts each. It samples 50 payments per sender, then adds targeted scenarios including the two lookalikes. For simulated fraud, large transfers, overnight activity, device changes and unfamiliar recipients are more likely. Genuine users can show these behaviours too. Because we designed those patterns, the benchmark measures how well the models recognise our simulation.
+
+We split the ledger by time so the benchmark covers payments later than the ones used to train the models.
 
 | Period | Payments | Fraud labels | Purpose |
 |---|---:|---:|---|
@@ -143,21 +149,28 @@ We generated 50,220 fictional payments over 90 days with a fixed random seed of 
 
 We assumed that missing one fraud costs as much as reviewing five false alarms. We chose the cutoff that minimized that cost on the validation period. We chose that ratio for the demo. A bank would need its own cost estimates.
 
-| Held-out result | Rules only | Hybrid |
-|---|---:|---:|
-| Cutoff | 23 | 27 |
-| Payments sent for review | 185 | 244 |
-| Fraud caught | 123 | 141 |
-| Fraud missed | 44 | 26 |
-| False alarms | 62 | 103 |
-| Precision | 66.5% | 57.8% |
-| Recall | 73.7% | 84.4% |
-| F1 | 69.9% | 68.6% |
-| PR-AUC | 0.621 | 0.726 |
+### What did each model contribute?
 
-**The hybrid caught 18 more frauds and raised 41 more false alarms.** An analyst would review 59 extra payments. Recall improved, while precision and F1 fell. Under our assumed costs, the total fell from 282 to 233 cost units.
+We ran a four-way ablation study. Each method scored the same 8,356 held-out payments. We used the same validation cost rule for all four and chose each cutoff independently. In **Performance**, use **Compare by** to switch between metrics.
+
+| Method | Cutoff | Caught / 167 | False alarms | Precision | Recall | F1 | PR-AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Rules only | 23 | 123 | 62 | 66.5% | 73.7% | 69.9% | 0.621 |
+| Logistic regression | 22 | 143 | 99 | 59.1% | 85.6% | 69.9% | 0.704 |
+| Isolation Forest | 64 | 68 | 94 | 42.0% | 40.7% | 41.3% | 0.372 |
+| Hybrid | 27 | 141 | 103 | 57.8% | 84.4% | 68.6% | **0.726** |
+
+**Would we always choose the hybrid?** We’d keep logistic regression as a serious candidate. At the chosen cutoffs it caught two more frauds than the hybrid and sent four fewer genuine payments to review. The hybrid had the highest PR-AUC across thresholds. That result matters when the review team’s capacity changes, but it doesn’t guarantee a better decision at every cutoff.
+
+Compared with rules alone, the hybrid caught 18 more frauds at the cost of 41 more false alarms. That means 59 extra reviews. Of the 244 hybrid alerts, **103 were genuine payments**. This is why our investigation starts with a plausible explanation for an alert and leaves the decision with the analyst.
+
+With five cost units per missed fraud and one per false alarm, the held-out totals were **282** for rules, **219** for logistic regression, **589** for Isolation Forest and **233** for the hybrid. We didn’t use these test results to retune the thresholds.
 
 At a hybrid cutoff of 50, only 147 payments enter the queue. False alarms fall to 36, but missed frauds rise to 56. The slider lets you explore that trade-off without retraining. PR-AUC stays fixed because it summarizes the entire precision–recall curve. We group tied scores and use trapezoidal integration.
+
+### How fast does it score?
+
+**Monitor** times the browser’s first scoring pass over all 8,356 payments. The dashboard divides elapsed time by the number of payments and shows the average in microseconds alongside the batch time. It uses the actual scoring function, including rule checks, the classifier, linear SHAP and tree traversal. The result varies with the device and browser. One local Chrome run took **236.9 ms for 8,356 payments**, an average of **28.35 µs per payment**. Data loading, history construction, rendering and network delays are outside the timer. It measures local scoring throughput, so it cannot predict a bank’s payment response time.
 
 ### What would 244 reviews cost?
 
@@ -196,7 +209,7 @@ node verify.cjs
 - [payments.py](payments.py) generates the ledger and builds historical features.
 - [engine.py](engine.py) trains both models, applies the rules and prints the test results.
 - [export.py](export.py) regenerates `site/ledger.js` with the test rows, model parameters and reference scores.
-- [site/model.js](site/model.js) scores payments in the browser. [verify.cjs](verify.cjs) compares all 8,356 scores, both confusion matrices and both PR areas with the Python export.
+- [site/model.js](site/model.js) scores payments in the browser. [verify.cjs](verify.cjs) compares all 8,356 scores, all four confusion matrices and all four PR areas with the Python export.
 
 The [Render configuration](render.yaml) runs `node verify.cjs` and publishes the `site` directory. The frontend uses JavaScript, CSS and SVG. Training happens offline. Replay does not retrain the model.
 

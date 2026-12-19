@@ -14,7 +14,10 @@ function score(r){
  const isolation=100*2**(-depth/(DATA.trees.length*DATA.normalizer))
  return {classifier,isolation,rules,phi,points,hybrid:.6*classifier+.25*rules+.15*isolation}
 }
+// Benchmark the actual scoring pass. Reading the ledger and drawing the UI are outside the timer.
+const scoringStart=performance.now()
 const predictions=rows.map(score)
+const scoringMs=performance.now()-scoringStart
 function metrics(limit,key='hybrid'){
  let tp=0,fp=0,fn=0,tn=0
  predictions.forEach((p,i)=>{

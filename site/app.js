@@ -4,7 +4,7 @@ const attr=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAl
 let reviews={}
 try{reviews=JSON.parse(localStorage.fraudlens||'{}')}catch{}
 const examples=rows.flatMap((r,i)=>r.amount===148000&&r.inflow===150000?[i]:[])
-let current=examples[0],end=current+1,limit=27,page='desk',timer=null,count=30
+let current=examples[0],end=current+1,limit=DATA.report.hybrid.threshold,page='desk',timer=null,count=30
 const card=(label,val,hint,cls='')=>`<article><small>${label}</small><div class="big ${cls}">${val}</div><div class="muted">${hint}</div></article>`
 const bar=(n,cls)=>`<div class="bar"><i class="${cls}" style="width:${Math.max(0,Math.min(n,100))}%"></i></div>`
 const action=(i,txt)=>`<button data-i="${i}">${txt}</button>`
@@ -87,12 +87,13 @@ function investigate(){
 function report(){
  const m=metrics(limit),b=DATA.report.rules
  $('report').innerHTML=`<div class="grid">${card('TEST PAYMENTS','8,356','Days 76–90')}${card('SIMULATED FRAUD','167','2.0% of test payments')}${card('FALSE ALARMS',m.fp,'Genuine payments flagged','warn')}${card('FRAUD CAUGHT',m.tp,'Of 167 fraud labels','good')}</div>
- ${performancePanel(m,b)}<div class="pair"><article><h2>Rules vs hybrid</h2><p>Blue · rules at ${b.threshold} &nbsp; Mint · hybrid at ${limit}</p>
+ <article><div class="lensRow"><b>Full test period · ${m.tp+m.fp} alerts at cutoff ${limit}</b><button id="exportAlerts">Export alerts as CSV ↓</button></div><p>Includes all qualifying test payments, even those still waiting to replay. Review notes and labels are excluded.</p></article>${comparison()}${performancePanel(m,b)}<div class="pair"><article><h2>Rules vs hybrid</h2><p>Blue · rules at ${b.threshold} &nbsp; Mint · hybrid at ${limit}</p>
  ${['precision','recall','f1','auc'].map(k=>{const v=k==='auc'?DATA.report.hybrid.auc:m[k];return `<div class="line"><span>${k==='auc'?'PR-AUC':k.toUpperCase()}</span><b class="blue">${pct(b[k])}</b><b class="good">${pct(v)}</b></div>${bar(b[k]*100,'blue')}${bar(v*100,'good')}`}).join('')}</article>
  <article><h2>Confusion matrix</h2><table><tr><th>Decision</th><th>Fraud</th><th>Genuine</th></tr><tr><td>Alert</td><td class="good">${m.tp}</td><td class="warn">${m.fp}</td></tr><tr><td>Pass</td><td class="warn">${m.fn}</td><td>${m.tn}</td></tr></table>
  <h2>Benchmark</h2><p>At validation-selected thresholds, hybrid caught 141 frauds vs 123 with rules alone. False alarms rose from 62 to 103. F1 fell from 69.9% to 68.6%.</p>
  <p>Days 1–60 trained the classifier and forest. Days 61–75 selected the thresholds using an assumed cost of five false alarms per missed fraud. PR-AUC summarizes the full curve and stays fixed as the slider moves.</p>
  <p>Only synthetic data was evaluated. This is a simulation, not evidence of banking performance.</p></article></div>${impact()}`
+ drawComparison();$('exportAlerts').onclick=downloadAlerts
  calculateImpact()
 }
 document.addEventListener('click',e=>{
@@ -113,4 +114,6 @@ $('more').onclick=()=>{count+=30;list()}
 $('openMap').onclick=openNetwork
 $('example').onclick=()=>{backStack=[];openCase(examples[0])}
 $('cut').oninput=()=>{limit=+$('cut').value;updateThreshold();if(page==='case')$('amount').oninput();else if(page==='report')report();else if(page==='lab')simulate();else desk()}
-$('reset').onclick=()=>{$('cut').value=27;$('cut').oninput()}
+$('latency').textContent='Scoring on this device · '+(scoringMs*1000/rows.length).toFixed(2)+' µs/payment on average · '+scoringMs.toFixed(1)+' ms for '+rows.length.toLocaleString('en-IN')+' payments · excludes loading and rendering'
+$('reset').textContent='Suggested cutoff · '+DATA.report.hybrid.threshold+' (lowest validation cost)'
+$('reset').onclick=()=>{$('cut').value=DATA.report.hybrid.threshold;$('cut').oninput()}

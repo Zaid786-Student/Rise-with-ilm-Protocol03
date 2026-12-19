@@ -7,12 +7,12 @@
 <main>
 <div class="top"><div><small>SIMULATED INR &nbsp; / &nbsp; <span id="sectionNo">01</span></small><h1 id="title">Payment monitor</h1></div>
 <div class="controls"><button id="example">Trace ₹1,48,000 ↗</button><button id="openMap">Network</button><button id="play" class="primary">▶ Resume replay</button><select id="speed" aria-label="Replay speed"><option value="1500">1×</option><option value="500">3×</option><option value="150">10×</option></select></div></div>
-<div class="threshold"><label for="cut" title="Scores at or above this value enter review. Test metrics cover all 8,356 payments.">Alert threshold &nbsp;<b id="level">27</b></label><input type="range" min="1" max="100" value="27" id="cut"><span id="effect"></span><button id="reset">Reset</button></div>
+<div class="threshold"><label for="cut" title="Scores at or above this value enter review. Test metrics cover all 8,356 payments.">Alert threshold &nbsp;<b id="level">27</b></label><input type="range" min="1" max="100" value="27" id="cut"><span id="effect"></span><button id="reset" title="Lowest validation cost using five units per miss and one per false alarm">Suggested cutoff</button></div>
 <section id="desk">
 <div class="top scope"><div class="controls" id="ranges" aria-label="Monitor time range">
 <button data-hours="1">1H</button><button data-hours="6">6H</button><button data-hours="24" aria-pressed="true">24H</button><button data-hours="168">7D</button></div>
 <span id="period"></span><small id="asof"></small></div>
-<div id="cards" class="grid"></div>
+<p id="latency"></p><div id="cards" class="grid"></div>
 <div class="columns monitor">
 <article id="market"><div class="top"><h2>Payment activity</h2><div class="controls">
 <select id="mode" aria-label="Chart metric"><option value="value">Money flow</option><option value="count">Payment volume</option><option value="risk">Risk trends</option></select>

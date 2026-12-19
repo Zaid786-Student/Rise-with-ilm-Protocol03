@@ -39,3 +39,47 @@ document.addEventListener('click',e=>{
  const cut=e.target.closest('[data-cut]')
  if(cut){$('cut').value=cut.dataset.cut;$('cut').oninput()}
 })
+const modelLabels={rules:'Rules only',classifier:'Logistic regression',isolation:'Isolation Forest',hybrid:'Hybrid'}
+function comparison(){
+ const entries=Object.entries(modelLabels)
+ const table=entries.map(([key,name])=>{
+  const m=DATA.report[key]
+  return `<tr><td>${name}</td><td>${m.threshold}</td><td>${m.tp}</td><td>${m.fp}</td><td>${pct(m.precision)}</td><td>${pct(m.recall)}</td><td>${pct(m.f1)}</td><td>${m.auc.toFixed(3)}</td></tr>`
+ }).join('')
+ return `<article id="ablation"><h2>Which signals help? <small>ABLATION STUDY</small></h2>
+ <p>Same 8,356 test payments. Each method uses its own validation cutoff, chosen to minimise 5 × missed frauds + false alarms. The slider changes the live hybrid scenario only.</p>
+ <label>Compare by <select id="compareMetric"><option value="auc">PR-AUC</option><option value="recall">Recall</option><option value="precision">Precision</option><option value="f1">F1</option></select></label>
+ <div id="modelBars" aria-live="polite"></div>
+ <div class="scroll"><table><thead><tr><th>Method</th><th>Cutoff</th><th>Caught</th><th>False alarms</th><th>Precision</th><th>Recall</th><th>F1</th><th>PR-AUC</th></tr></thead><tbody>${table}</tbody></table></div></article>`
+}
+let comparisonMetric='auc'
+function drawComparison(){
+ const select=$('compareMetric')
+ select.value=comparisonMetric
+ select.onchange=()=>{comparisonMetric=select.value;drawComparison()}
+ $('modelBars').innerHTML=Object.entries(modelLabels).map(([key,name])=>{
+  const value=DATA.report[key][comparisonMetric]
+  return `<div style="display:grid;grid-template-columns:minmax(90px,145px) 1fr 52px;gap:12px;align-items:center;margin:14px 0"><span>${name}</span><div style="background:var(--border);border-radius:6px"><div style="height:11px;border-radius:6px;background:var(--${key==='hybrid'?'green':'blue'});width:${100*value}%"></div></div><b>${comparisonMetric==='auc'?value.toFixed(3):pct(value)}</b></div>`
+ }).join('')
+}
+
+// Export the same cohort as Performance, independent of the replay cursor.
+function alertsCSV(cutoff){
+ const lines=['transaction_id,simulation_time,sender,recipient,amount_inr,city,channel,hybrid_score,cutoff,classifier,rules,isolation,triggered_rules']
+ const cell=value=>'"'+String(value).replace(/^\s*[=+@-]/,s=>"'"+s).replaceAll('"','""')+'"'
+ predictions.forEach((p,i)=>{
+  if(p.hybrid<cutoff)return
+  const r=rows[i]
+  const reasons=DATA.rules.filter((name,j)=>p.points[j]).join(' | ')
+  lines.push([r.id,stamp(r.t),r.user,r.target,r.amount,r.city,r.method,p.hybrid.toFixed(4),cutoff,p.classifier.toFixed(4),p.rules,p.isolation.toFixed(4),reasons].map(cell).join(','))
+ })
+ return lines.join('\r\n')
+}
+function downloadAlerts(){
+ const blob=new Blob(['\uFEFF',alertsCSV(limit)],{type:'text/csv;charset=utf-8'})
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(blob)
+ link.download='fraudlens-test-alerts-cutoff-'+limit+'.csv'
+ document.body.append(link);link.click();link.remove()
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}

@@ -106,7 +106,7 @@ class Engine:
         self.forest = IsolationForest(x[train & (self.y==0)])
         self.outputs = self.score(x)
         self.report = {}
-        for key in ['rules','hybrid']:
+        for key in ['rules','classifier','isolation','hybrid']:
             s = self.outputs[key]
             t = threshold(self.y[val],s[val])
             self.report[key] = dict(threshold=t,auc=curve(self.y[test],s[test]),
