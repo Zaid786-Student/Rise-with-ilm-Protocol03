@@ -38,3 +38,21 @@ body.touring #lenny,body.previewing #lenny{display:none}
 @media(max-width:620px){.lensCols{grid-template-columns:1fr;gap:0}.lensBody{padding:11px}#botToggle svg{width:50px}.caseTools{flex-wrap:wrap}footer{padding-bottom:90px}}
 @media(prefers-reduced-motion:reduce){#lenny *{animation:none!important}}
 @media print{#lenny{display:none}}
+
+/* Guided case replay */
+#tourDock .host{color:#66f6df;width:56px;flex-shrink:0}
+#tourDock .eyes,#tourDock .smile{transform-box:fill-box;transform-origin:center}
+#tourDock .eyes{animation:blink 4s infinite}
+#tourDock.talking .smile{animation:talk .22s infinite alternate}
+#tourDock .tourActions{max-width:280px;justify-content:flex-end;gap:6px}
+#tourDock button{padding:7px 10px}
+#tourTime{display:inline-block;min-width:25px}
+#tourPause{color:var(--green)}
+.tourDialog .lensTop{position:static}
+@media(max-width:740px){
+ #tourDock .host{position:absolute;width:38px;top:10px;left:12px}
+ #tourDock .tourCopy{padding-left:44px}
+ #tourDock .tourActions{max-width:none}
+ #tourDock button{font-size:12px;padding:6px 8px}
+}
+@media(prefers-reduced-motion:reduce){#tourDock *{animation:none!important}}

@@ -79,22 +79,100 @@ function startTour(){
  document.body.append(shield,dock)
  const reference=DATA.report.hybrid.threshold
  const steps=[
-  ['Monitor','Spot the change','The green curve tracks all payments. Coral tracks those above the alert cutoff. The spike at the right includes our ₹1,48,000 example. Outside the tour, click a point to filter the stream.',()=>{show('desk');return $('market')}],
-  ['Investigation','Follow the ₹1,48,000 transfer','Four senders paid ₹1,50,000 into one account shortly before this transfer. That timing is worth checking. A group booking could look similar.',()=>{show('case');return $('network')}],
-  ['Network','See who paid whom','Each arrow represents transfers in one direction. The six accounts shown here include four sources, the account under review and its recipient. Select a node after the tour to explore its history.',()=>{
+  ['Monitor','A payment breaks the pattern',`Lenny here. A ${money(r.amount)} payment is ${(r.amount/r.mean).toFixed(1)}× this sender’s average. Let’s investigate.`,()=>{show('desk');return $('market')}],
+  ['Time machine','What happened first?',`${r.senders} senders transferred ${money(r.inflow)} in the preceding hour. Rewind to inspect the earlier transfers.`,()=>{
+   show('case');timeline();dialog=document.querySelector('.lensDialog');return $('historyPoints')
+  }],
+  ['Network','Follow the incoming money','Four accounts converge on one sender. The arrows show payment direction. They can’t prove where the outgoing money came from.',()=>{
    openNetwork();dialog=$('netDialog');$('horizon').value='3600';$('horizon').onchange();return $('mapSVG')
   }],
-  ['How our AI works','Three signals, one decision',`The classifier, rules and isolation forest combine to give ${p.hybrid.toFixed(1)} out of 100. At the demo cutoff of ${reference}, this payment goes to a human for review.`,()=>{
+  ['Hybrid scoring','Why did this reach review?',`The classifier, rules and isolation forest produced ${p.hybrid.toFixed(1)}/100, above the ${reference} cutoff.`,()=>{
    openLearn();dialog=$('learn');return dlgPart('.aiEngines')
   }],
-  ['Explainability','Read the evidence','The longest bar has the biggest influence on this classifier prediction. Coral raises the score and mint lowers it. SHAP explains only the classifier, which carries 60% of the final weight.',()=>{openLearn();dialog=$('learn');return dlgPart('.contrib')}],
-  ['Simulation lab','Change one fact',()=>`We changed just the amount to ₹500. The score moved from ${p.hybrid.toFixed(1)} to ${score({...r,amount:500}).hybrid.toFixed(1)}. Other signals still matter. The original ledger stays unchanged.`,()=>{
+  ['Linear SHAP','Which signal mattered most?',`The largest classifier contribution came from ${lensNames[p.phi.map(Math.abs).indexOf(Math.max(...p.phi.map(Math.abs)))]}. SHAP explains the classifier’s part of the score.`,()=>{openLearn();dialog=$('learn');return dlgPart('.contrib')}],
+  ['Engine comparison','Do the engines agree?',`The highest and lowest outputs differ by ${disagreement(p).gap.toFixed(1)} points. We highlight gaps of 40 or more for review.`,()=>{challenge('analyst');dialog=document.querySelector('.lensDialog');return $('gapBlock')}],
+  ['Second opinion','Could this be a group booking?','A shared expense could explain the incoming transfers. Verify the recipient and ask the customer before deciding.',()=>{challenge();dialog=document.querySelector('.lensDialog');return dlgPart('.lensCols')}],
+  ['Lenny · explanations','Explain this payment in Hindi','Switch between Hindi, simple English and analyst detail. Each explanation uses the same payment and score.',()=>{challenge('hi');dialog=document.querySelector('.lensDialog');return $('lensCopy')}],
+  ['Simulation lab','What if it were ₹500?',()=>`Changing only the amount moves risk from ${p.hybrid.toFixed(1)} to ${score({...r,amount:500}).hybrid.toFixed(1)}. The ledger stays unchanged.`,()=>{
    show('lab');$('sim-amount').value=500;simulate();return $('simout')
   }],
-  ['Performance','See the cost of catching more fraud','Across 8,356 unseen simulated payments, hybrid caught 18 more frauds than rules alone but raised 41 more false alarms. Change the threshold after the tour to explore that trade-off.',()=>{show('report');return $('report').querySelector('.columns article') || $('report').querySelector('article')}]
+  ['Performance','Is the extra review worth it?',()=>{const m=metrics(reference),b=DATA.report.rules;return `On 8,356 test payments, hybrid caught ${m.tp-b.tp} more frauds than rules alone and raised ${m.fp-b.fp} more false alarms.`},()=>{show('report');return $('report').querySelector('.columns article')||$('report').querySelector('article')}],
+  ['Financial impact','Put a cost on each alert',()=>`At ${money(fee)} per review and ${recovery}% assumed recovery, this is a hypothetical outcome. No money was recovered.`,()=>{show('report');return $('impactResult')}]
  ]
+ const durations=[5,6,5,5,5,5,6,6,5,6,6]
+ let playing=true,remaining=5000,lastTick=0,voice=null
+ function quiet(){
+  if(voice){voice=null;speechSynthesis.cancel()}
+  dock.classList.remove('talking');if($('narrate'))$('narrate').textContent='Listen'
+ }
+ function refresh(){
+  $('tourPause').textContent=playing?'Pause':'Resume'
+  const seconds=durations.slice(index+1).reduce((a,b)=>a+b,0)+remaining/1000
+  $('tourTime').textContent=Math.ceil(seconds)+'s'
+  dock.querySelector('.tourProgress').style.width=(100*(1-seconds/60))+'%'
+ }
+ function tick(){
+  const now=performance.now()
+  if(playing)remaining-=now-lastTick
+  lastTick=now
+  if(remaining<=0)$('tourNext').click()
+  else refresh()
+ }
+ function freeze(){playing=false;quiet();refresh()}
+ function visibility(){if(document.hidden)freeze()}
+ const interval=setInterval(tick,100)
+ document.addEventListener('visibilitychange',visibility)
+ function tourControls(){
+  remaining=durations[index]*1000;lastTick=performance.now()
+  const avatar=$('botToggle').querySelector('svg').cloneNode(true)
+  avatar.classList.add('host')
+  dock.prepend(avatar)
+  const actions=dock.querySelector('.tourActions')
+  actions.insertAdjacentHTML('afterbegin',`<button id="tourPause"></button><button id="narrate">Listen</button>`)
+  dock.querySelector('small').insertAdjacentHTML('afterbegin','LENNY · <span id="tourTime"></span> / ')
+  $('tourPause').onclick=()=>{quiet();playing=!playing;lastTick=performance.now();refresh()}
+  const extra=(label,fn)=>{
+   const b=document.createElement('button');b.textContent=label
+   b.onclick=()=>{freeze();fn(b);position()}
+   actions.prepend(b)
+  }
+  if(index===1)extra('Rewind',b=>{
+   const slider=$('when')
+   slider.value=+slider.value>0?+slider.value-1:slider.max
+   slider.oninput()
+   dock.querySelector('p').textContent=$('historyEvent').querySelector('small').textContent+' · '+$('historyEvent').querySelector('strong').textContent
+   b.textContent=+slider.value?'Rewind':'Latest'
+  })
+  if(index===7)extra('English',b=>{
+   const mode=$('lensMode')
+   mode.selectedIndex=(mode.selectedIndex+1)%3;mode.onchange()
+   b.textContent=['Analyst','हिन्दी','English'][mode.selectedIndex]
+  })
+  if(index===10)extra('0% recovery',b=>{
+   const value=b.textContent.startsWith('0')?0:recovery
+   const old=recovery
+   $('recovery').value=value;calculateImpact();recovery=old
+   b.textContent=value===0?'Reset':'0% recovery'
+   dock.querySelector('p').textContent=`With ${value}% assumed recovery, review costs still apply. This is a simulated result.`
+  })
+  const read=$('narrate')
+  read.hidden=!window.speechSynthesis
+  read.onclick=()=>{
+   const wasReading=voice
+   freeze();read.textContent='Listen'
+   if(wasReading)return
+   const u=new SpeechSynthesisUtterance(index===7?$('lensCopy').textContent:dock.querySelector('p').textContent)
+   u.lang=index===7&&$('lensMode').value==='hi'?'hi-IN':'en-IN'
+   voice=u;read.textContent='Stop';dock.classList.add('talking')
+   u.onend=u.onerror=()=>{if(voice===u){voice=null;read.textContent='Listen';dock.classList.remove('talking')}}
+   speechSynthesis.speak(u)
+  }
+  refresh()
+ }
+
  function dlgPart(selector){return dialog.querySelector(selector)}
  function clean(){
+  quiet()
   highlight?.classList.remove('tourFocus')
   document.body.append(dock,shield)
   if(dialog){dialog.close();dialog.remove();dialog=null}
@@ -120,6 +198,7 @@ function startTour(){
   dock.innerHTML=`<div class="tourCopy" aria-live="polite"><small>STEP ${index+1} OF ${steps.length} &nbsp; / &nbsp; ${name.toUpperCase()}</small><h2>${title}</h2><p>${typeof copy==='function'?copy():copy}</p></div>
   <div class="tourActions"><button id="tourExit">Exit</button><button id="tourBack" ${index?'':'disabled'}>Back</button><button class="primary" id="tourNext">${index===steps.length-1?'Finish':'Next →'}</button></div>
   <div class="tourProgress" style="width:${100*(index+1)/steps.length}%"></div>`
+  tourControls()
   $('tourExit').onclick=finish
   $('tourBack').onclick=()=>{if(index){index--;step()}}
   $('tourNext').onclick=()=>{if(index===steps.length-1)finish();else{index++;step()}}
@@ -138,6 +217,7 @@ function startTour(){
   }
  }
  function finish(){
+  clearInterval(interval);document.removeEventListener('visibilitychange',visibility)
   document.removeEventListener('keydown',key,true)
   window.removeEventListener('resize',position)
   clean();dock.remove();shield.remove()

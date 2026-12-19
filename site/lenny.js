@@ -29,6 +29,7 @@ function post(msg,user=false){
  if(!user)last=msg
 }
 function sync(){
+ if(document.body.classList.contains('touring'))return
  const r=rows[current],p=predictions[current]
  toggle.style.color=p.hybrid>=limit?'#ff9186':'#5ef4cf'
  $('chatContext').textContent='Selected · '+r.id+' · '+money(r.amount)+' · Cutoff '+limit
