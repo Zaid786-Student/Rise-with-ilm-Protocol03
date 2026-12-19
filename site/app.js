@@ -50,16 +50,17 @@ function desk(){
 function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ Resume replay'}
 function show(p){
  stopTrace()
- $('sectionNo').textContent={desk:'01',case:'02',report:'03'}[p]
+ $('sectionNo').textContent={desk:'01',case:'02',report:'03',lab:'04'}[p]
  page=p
  if(p!=='desk')pause()
  for(const el of document.querySelectorAll('section'))el.hidden=el.id!==p
  for(const b of document.querySelectorAll('[data-page]'))b.classList.toggle('active',b.dataset.page===p)
- $('title').textContent={desk:'Payment monitor',case:'Case investigation',report:'Model performance'}[p]
+ $('title').textContent={desk:'Payment monitor',case:'Case investigation',report:'Model performance',lab:'Simulation lab'}[p]
  updateThreshold()
  if(p==='desk')desk()
  if(p==='case')investigate()
  if(p==='report')report()
+ if(p==='lab')lab()
 }
 function openCase(i){
  current=i;end=Math.max(end,i+1);show('case');window.scrollTo(0,0)
@@ -122,7 +123,7 @@ $('restart').onclick=()=>{pause();end=1;current=0;backStack=[];desk()}
 $('search').oninput=$('filter').onchange=()=>{count=30;list()}
 $('more').onclick=()=>{count+=30;list()}
 $('example').onclick=()=>{backStack=[];openCase(examples[0])}
-$('cut').oninput=()=>{limit=+$('cut').value;updateThreshold();if(page==='case')$('amount').oninput();else if(page==='report')report();else desk()}
+$('cut').oninput=()=>{limit=+$('cut').value;updateThreshold();if(page==='case')$('amount').oninput();else if(page==='report')report();else if(page==='lab')simulate();else desk()}
 $('reset').onclick=()=>{$('cut').value=27;$('cut').oninput()}
 show('desk')
 
