@@ -1,63 +1,59 @@
 # FraudLens AI
 
-**Follow the money. Explain the risk.**
+**Rise_with_ilm** · PROTOCOL 03 · Round 2 · 19 December 2026
 
-Team **Rise_with_ilm** · Code Variant PROTOCOL 03 · Round 2, Hostile Takeover · 19 December 2026
+Imagine four people send a total of ₹1,50,000 to one account. Ten minutes later, the account holder sends ₹1,48,000 to someone they've never paid before.
 
-## Challenge and attribution
+Would you flag it?
 
-Our assigned brief, **CV-P03-031 — Explainable Digital Payment Fraud Detection**, comes from an anonymized shortlisted team through Code Variant. We are building an independent implementation from scratch during the six-hour event. The original concept combines hybrid detection, explanations and analyst review. Our extensions connect customer history, incoming and outgoing fund flows, relationship graphs and hypothetical rescoring in one investigation.
+Our first question was **where did the money come from?** Then we thought about someone collecting contributions for a group trip and paying a hotel. The same pattern could make perfect sense. We'd want to see what this account usually does before making a call.
 
-**Milestone 1 — design and evaluation plan.** This document describes planned features. No model has been trained or benchmarked yet.
+That's the investigation we want to make possible with FraudLens AI.
 
-## The analyst's question
+## What we're building
 
-A customer receives ₹1,50,000 from four accounts and sends ₹1,48,000 to a new recipient shortly afterwards. Is this normal for this customer? What evidence justifies an alert? Could a genuine payment look similar?
+We're starting with a simulated stream of digital payments. An analyst will be able to pause the stream, open an alert and follow the payment through three views.
 
-An analyst should be able to answer those questions without losing the selected transaction or confusing a model alert with a confirmed outcome.
+- **Customer history** — Compare this payment with the customer's usual spending, devices, locations and recent activity.
+- **Money flow** — See who paid whom, how much and when. A timeline and a network graph will show the transfers we actually have records for. Similar amounts alone can't prove that the same money moved between accounts.
+- **What if?** — Change one detail on a copy of the payment, such as whether the device was familiar, and see how the score changes. The original stays untouched.
 
-## Proposed workflow
+The analyst can then record a decision and explain why they made it.
 
-~~~mermaid
+## How we'll score a payment
+
+We'll combine three signals into one risk score. Rules will catch patterns we can describe directly, like a burst of payments. A classifier will learn from labelled examples. An anomaly detector will look for activity that stands out from past behaviour.
+
+We'll show each signal separately, along with the rules that fired. SHAP will explain which features pushed the classifier's prediction up or down. The combined score helps prioritize cases for review. A score of 80 doesn't mean there's an 80% chance of fraud.
+
+```mermaid
 flowchart LR
-  A[Labelled simulated payments] --> B[Replay in time order]
-  B --> C[Prior sender and receiver history]
-  C --> D[Rules]
-  C --> E[Supervised model]
-  C --> F[Anomaly detector]
-  D --> G[Hybrid score]
-  E --> G
-  F --> G
-  G --> H[Adjustable review threshold]
-  E --> I[SHAP contributions]
-  H --> J[Analyst case]
-  I --> J
-  J --> K[Fund flow and account graph]
-  J --> L[What-if comparison]
-  J --> M[Review notes and disposition]
-~~~
+  A[Payment] --> B[Activity before this payment]
+  B --> C[Rules]
+  B --> D[Classifier]
+  B --> E[Anomaly detector]
+  C --> F[Risk score]
+  D --> F
+  E --> F
+  D --> G[SHAP explanation]
+  F --> H[Review queue]
+  G --> H
+```
 
-1. Replay synthetic INR payments with a pause control. Derive spending deviation, recent velocity, new device, unfamiliar location and counterparty history using only events preceding each payment.
-2. Combine explicit rules, a supervised classifier and an anomaly detector. Display component scores, triggered rules and SHAP explanations for the classifier with units. Treat the combined score as a risk indicator.
-3. Compare recent behaviour against the historical customer profile. Show observed inbound and outbound transfers with timestamps and directions. Similar amounts and timing alone cannot prove that the same funds moved onward.
-4. Let analysts rescore a hypothetical copy, compare the outcome with the original and record a review decision. Preserve the original transaction and ground truth.
+## How we'll know if it helps
 
-## Evaluation contract
+Can we catch more fraud without sending analysts a pile of genuine payments to review?
 
-- Use chronological training, validation and held-out test periods. Keep labels out of model features. Include legitimate unusual transactions and rare fraud examples.
-- Choose hybrid weights and a default alert threshold on validation data. Report rules-only and hybrid results on the same untouched test period.
-- Report fraud prevalence, precision, recall, F1, PR-AUC, false alarms and missed fraud. Separate live threshold exploration from the frozen benchmark.
-- Show transaction volume, alerts over time and the false-positive versus recall trade-off. Publish measured results, including any regressions.
+We'll split the simulated payments by time, train on the earliest period and tune the alert threshold on the next one. We'll save the final period for a fair comparison between rules alone and the combined model. Each payment will be scored using only information available at that moment.
 
-## Delivery order
+We'll report false alarms, missed fraud, precision, recall, F1 and PR-AUC. An adjustable threshold will let analysts explore how many cases they'd have to review at different settings.
 
-- [x] Define the problem, attribution and evaluation protocol.
-- [ ] Generate reproducible payments and check historical features.
-- [ ] Train and evaluate the detectors, then verify explanations.
-- [ ] Connect replay, charts, threshold control and case review.
-- [ ] Add linked fund flow, graph exploration and what-if scenarios.
-- [ ] Test deployment and document setup, measured results and demo steps.
+## Project status
 
-## Scope
+We've mapped out the investigation and evaluation plan. Next up is generating the transaction histories, including unusual but genuine payments like the group trip above. We don't have benchmark results yet.
 
-Simulated data only. No bank connections, real payment blocking or guarantees about real-world performance. An alert is a request for human review.
+This prototype uses fictional accounts. It won't connect to a bank or block payments.
+
+## Challenge credit
+
+Code Variant assigned us **CV-P03-031 — Explainable Digital Payment Fraud Detection** for Hostile Takeover. The original concept came from another shortlisted team whose name was withheld. We're building our own implementation from scratch, with a focus on tracing incoming funds and testing alternative explanations for an alert.
