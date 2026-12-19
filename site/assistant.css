@@ -1,0 +1,40 @@
+.lensDialog,#chatPanel{background:var(--panel);color:var(--ink);border:1px solid #37506a;border-radius:20px;box-shadow:0 24px 70px #0009}
+.lensDialog{width:min(760px,96vw);padding:0;max-height:88dvh}
+.lensDialog::backdrop{background:#030912cd}
+.lensTop,.lensRow{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
+.lensTop{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--border);z-index:1;padding:14px 20px}
+.lensTop h2{margin:3px 0}
+.lensBody{padding:20px}
+.lensBlock,.lensCols>div,#lensCopy,#historyEvent,#impactResult{background:#091422;padding:15px;border-radius:12px;margin:12px 0;line-height:1.65}
+.lensCols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lensCols strong{display:block;font-size:23px}
+.lensBody button{margin:3px}
+#when,#historyPoints svg{width:100%}
+#historyPoints svg{height:auto;display:block}
+#fee{width:105px}
+.impact label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#lenny{position:fixed;bottom:14px;right:16px;z-index:45}
+body.touring #lenny,body.previewing #lenny{display:none}
+#botToggle{display:grid;justify-items:center;gap:0;padding:0;background:none;border:0;margin-left:auto;filter:drop-shadow(0 6px 8px #0009)}
+#botToggle span{background:#102234;border:1px solid #42607c;border-radius:20px;color:white;font-size:12px;padding:2px 12px}
+#botToggle svg{animation:bob 3s infinite ease-in-out}
+#botToggle .eyes,#botToggle .hand,#botToggle .smile{transform-box:fill-box;transform-origin:center}
+#botToggle .eyes{animation:blink 4s infinite}
+#botToggle:hover .hand{animation:wave .4s infinite alternate}
+#lenny[data-state=listening] svg{filter:drop-shadow(0 0 8px #63e9ff)}
+#lenny[data-state=speaking] .smile{animation:talk .23s infinite alternate}
+@keyframes talk{to{transform:scaleY(2.3)}}
+@keyframes wave{to{transform:rotate(50deg) translateY(-6px)}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes blink{94%,98%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+#chatPanel{width:min(370px,calc(100vw - 32px));padding:15px;margin-bottom:10px;max-height:calc(100dvh - 122px);overflow:auto}
+#chatPanel small{display:block;margin-top:6px;line-height:1.45}
+#messages{max-height:28dvh;overflow:auto;margin:10px 0}
+#messages div{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:12px;margin:5px 0;background:#1a2c42}
+#messages .question{background:#114d48;margin-left:35px}
+#prompts button{border-radius:18px;color:#94eedc;margin:2px;font-size:12px;padding:5px 8px}
+#askLenny{display:flex;gap:5px;margin:10px 0}
+#askLenny input{min-width:0;flex:1}
+@media(max-width:620px){.lensCols{grid-template-columns:1fr;gap:0}.lensBody{padding:11px}#botToggle svg{width:50px}.caseTools{flex-wrap:wrap}footer{padding-bottom:90px}}
+@media(prefers-reduced-motion:reduce){#lenny *{animation:none!important}}
+@media print{#lenny{display:none}}

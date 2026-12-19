@@ -53,7 +53,7 @@ function investigate(){
  const r=rows[current],p=predictions[current],review=reviews[r.id]
  const order=p.phi.map((v,i)=>[v,i]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))
  $('case').innerHTML=`<div class="line">${backStack.length?'<button id="backCase">← Return to case</button>':''}<b>${r.id} · ${stamp(r.t)} · ${r.city} · ${r.method}</b><div>${examples.map((i,k)=>action(i,'Case '+(k?'B':'A'))).join(' ')}</div></div><br>
- <div class="caseTools"><button id="caseNetwork" class="primary">Explore network ↗</button><button id="printReport">Print case / PDF</button><small>Original payment · saved reviews</small></div>
+ <div class="caseTools"><button id="caseNetwork" class="primary">Explore network ↗</button><button id="printReport">Print case / PDF</button>${lensMenu()}<small>Original payment · saved reviews</small></div>
  <div class="grid">${card('HYBRID RISK',risk(current),'<span id=verdict>'+(p.hybrid>=limit?'Flagged for review':'Below threshold')+'</span>')}${card('CLASSIFIER',p.classifier.toFixed(1),'60% weight')}${card('RULES',p.rules,'25% weight')}${card('ISOLATION',p.isolation.toFixed(1),'15% weight')}</div>
  <div class="columns"><div>${tracePanel(r)}<article class="profile">${radar(r)}<h2>Behaviour profile <small>${r.prior} PRIOR PAYMENTS</small></h2>
  ${[['Usual amount',money(r.mean)],['Current payment',money(r.amount)+' · '+(r.amount/r.mean).toFixed(1)+'×'],['Previous 5 minutes',r.recent+' payments'],['Device',r.new_device?'Unseen':'Familiar / first payment'],['Recipient history',r.reach+' distinct prior senders']].map(([a,b])=>`<div class="line"><span>${a}</span>${b}</div>`).join('')}
@@ -92,7 +92,8 @@ function report(){
  <article><h2>Confusion matrix</h2><table><tr><th>Decision</th><th>Fraud</th><th>Genuine</th></tr><tr><td>Alert</td><td class="good">${m.tp}</td><td class="warn">${m.fp}</td></tr><tr><td>Pass</td><td class="warn">${m.fn}</td><td>${m.tn}</td></tr></table>
  <h2>Benchmark</h2><p>At validation-selected thresholds, hybrid caught 141 frauds vs 123 with rules alone. False alarms rose from 62 to 103. F1 fell from 69.9% to 68.6%.</p>
  <p>Days 1–60 trained the classifier and forest. Days 61–75 selected the thresholds using an assumed cost of five false alarms per missed fraud. PR-AUC summarizes the full curve and stays fixed as the slider moves.</p>
- <p>Only synthetic data was evaluated. This is a simulation, not evidence of banking performance.</p></article></div>`
+ <p>Only synthetic data was evaluated. This is a simulation, not evidence of banking performance.</p></article></div>${impact()}`
+ calculateImpact()
 }
 document.addEventListener('click',e=>{
  const link=e.target.closest('[data-i]'),nav=e.target.closest('[data-page]')
