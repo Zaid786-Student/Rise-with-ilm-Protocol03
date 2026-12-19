@@ -35,7 +35,7 @@ function sync(){
  $('chatContext').textContent='Selected · '+r.id+' · '+money(r.amount)+' · Cutoff '+limit
  if(seen!==current){
   seen=current;pending=false;log.replaceChildren()
-  post(hi?'मैं लेनी हूँ। इस भुगतान के बारे में पूछें।':'Hi, I’m Lenny. Ask about '+r.id+' or try a shortcut below.')
+  post(hi?'नमस्ते, मैं लेनी हूँ। मैं जोखिम का कारण समझा सकता हूँ और दिखा सकता हूँ कि पैसे कहाँ से आए।':'Hi, I’m Lenny, your FraudLens AI guide. I can explain the risk score for '+r.id+', trace incoming payments, or show you why an alert might be a false alarm.')
  }
 }
 function stop(){

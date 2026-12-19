@@ -79,8 +79,8 @@ function startTour(){
  document.body.append(shield,dock)
  const reference=DATA.report.hybrid.threshold
  const steps=[
-  ['Monitor','A payment breaks the pattern',`Lenny here. A ${money(r.amount)} payment is ${(r.amount/r.mean).toFixed(1)}× this sender’s average. Let’s investigate.`,()=>{show('desk');return $('market')}],
-  ['Time machine','What happened first?',`${r.senders} senders transferred ${money(r.inflow)} in the preceding hour. Rewind to inspect the earlier transfers.`,()=>{
+  ['Monitor',`Meet Lenny · ${money(r.amount)} at ${(r.amount/r.mean).toFixed(1)}× the usual amount`,`Hi, I’m Lenny, your FraudLens AI guide. Let’s investigate a flagged payment.`,()=>{show('desk');return $('market')}],
+  ['Time machine',`What happened before the ${money(r.amount)} transfer?`,`${r.senders} senders transferred ${money(r.inflow)} in the preceding hour. Rewind to inspect the earlier transfers.`,()=>{
    show('case');timeline();dialog=document.querySelector('.lensDialog');return $('historyPoints')
   }],
   ['Network','Follow the incoming money','Four accounts converge on one sender. The arrows show payment direction. They can’t prove where the outgoing money came from.',()=>{
@@ -99,7 +99,7 @@ function startTour(){
   ['Performance','Is the extra review worth it?',()=>{const m=metrics(reference),b=DATA.report.rules;return `On 8,356 test payments, hybrid caught ${m.tp-b.tp} more frauds than rules alone and raised ${m.fp-b.fp} more false alarms.`},()=>{show('report');return $('report').querySelector('.columns article')||$('report').querySelector('article')}],
   ['Financial impact','Put a cost on each alert',()=>`At ${money(fee)} per review and ${recovery}% assumed recovery, this is a hypothetical outcome. No money was recovered.`,()=>{show('report');return $('impactResult')}]
  ]
- const durations=[5,6,5,5,5,5,6,6,5,6,6]
+ const durations=[6,6,5,5,5,5,6,5,5,6,6]
  let playing=true,remaining=5000,lastTick=0,voice=null
  function quiet(){
   if(voice){voice=null;speechSynthesis.cancel()}
@@ -156,16 +156,17 @@ function startTour(){
    dock.querySelector('p').textContent=`With ${value}% assumed recovery, review costs still apply. This is a simulated result.`
   })
   const read=$('narrate')
-  read.hidden=!window.speechSynthesis
+  read.hidden=!window.speechSynthesis||!window.SpeechSynthesisUtterance
   read.onclick=()=>{
    const wasReading=voice
+   if(wasReading){quiet();return}
    freeze();read.textContent='Listen'
-   if(wasReading)return
+
    const u=new SpeechSynthesisUtterance(index===7?$('lensCopy').textContent:dock.querySelector('p').textContent)
    u.lang=index===7&&$('lensMode').value==='hi'?'hi-IN':'en-IN'
    voice=u;read.textContent='Stop';dock.classList.add('talking')
    u.onend=u.onerror=()=>{if(voice===u){voice=null;read.textContent='Listen';dock.classList.remove('talking')}}
-   speechSynthesis.speak(u)
+   try{speechSynthesis.speak(u)}catch{quiet()}
   }
   refresh()
  }
@@ -238,5 +239,11 @@ function startTour(){
  document.addEventListener('keydown',key,true)
  window.addEventListener('resize',position)
  step()
+ // Start speech inside the tour click so browsers can use the user gesture.
+ if(!$('narrate').hidden){
+  $('narrate').click()
+  playing=true;lastTick=performance.now();refresh()
+  if(voice)$('narrate').textContent='Mute'
+ }
 }
 $('takeTour').onclick=startTour
