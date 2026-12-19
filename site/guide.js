@@ -60,7 +60,7 @@ function openLearn(){
 }
 $('howAI').onclick=openLearn
 function startTour(){
- const saved={page,current,end,limit,backStack,timer,scroll:window.scrollY}
+ const saved={comparisonMetric,page,current,end,limit,backStack,timer,scroll:window.scrollY}
  const stash={}
  pause();stopTrace()
  // Keep live controls, draft notes and event handlers intact during the walkthrough.
@@ -78,28 +78,46 @@ function startTour(){
  shield.id='tourShield'
  document.body.append(shield,dock)
  const reference=DATA.report.hybrid.threshold
+ const changedScore=i=>score({...rows[i],amount:500}).hybrid
+ function compareCases(original=false){
+  const target=$('tourCases')
+  target.innerHTML=examples.slice(0,2).map((i,k)=>{
+   const value=original?predictions[i].hybrid:changedScore(i)
+   const flag=value>=reference
+   return `<div class="lensBlock">
+    <div class="lensRow"><b>Case ${k?'B':'A'} · ${rows[i].id}</b><small>SIMULATED · ${rows[i].label?'FRAUD':'GENUINE'}</small></div>
+    <div class="lensRow"><span>${rows[i].new_device?'Unseen':'Familiar'} device · ${rows[i].reach} prior senders to payee</span><b class="${flag?'warn':'good'}">${value.toFixed(2)} · ${flag?'Review':'Below cutoff'}</b></div>
+    <div style="position:relative;margin:12px 0 4px">${bar(value,flag?'warn':'good')}<i style="position:absolute;left:${reference}%;top:-4px;bottom:-4px;width:2px;background:var(--ink)"></i></div>
+   </div>`
+  }).join('')+`<small>AMOUNT · ${money(original?r.amount:500)} &nbsp; / &nbsp; WHITE LINE · CUTOFF ${reference}</small>`
+ }
  const steps=[
-  ['Monitor',`Meet Lenny · ${money(r.amount)} at ${(r.amount/r.mean).toFixed(1)}× the usual amount`,`Hi, I’m Lenny, your FraudLens AI guide. Let’s investigate a flagged payment.`,()=>{show('desk');return $('market')}],
+  ['Monitor',`Two ${money(r.amount)} payments. One false alarm.`,`Hi, I’m Lenny, your FraudLens guide. Both payments were flagged. Which one was genuine?`,()=>{show('desk');return $('market')}],
   ['Time machine',`What happened before the ${money(r.amount)} transfer?`,`${r.senders} senders transferred ${money(r.inflow)} in the preceding hour. Rewind to inspect the earlier transfers.`,()=>{
    show('case');timeline();dialog=document.querySelector('.lensDialog');return $('historyPoints')
   }],
-  ['Network','Follow the incoming money','Four accounts converge on one sender. The arrows show payment direction. They can’t prove where the outgoing money came from.',()=>{
+  ['Network','Follow the incoming money','Four credits, then a transfer ten minutes after the first deposit. The arrows show timing and direction, not proof of fraud.',()=>{
    openNetwork();dialog=$('netDialog');$('horizon').value='3600';$('horizon').onchange();return $('mapSVG')
   }],
   ['Hybrid scoring','Why did this reach review?',`The classifier, rules and isolation forest produced ${p.hybrid.toFixed(1)}/100, above the ${reference} cutoff.`,()=>{
    openLearn();dialog=$('learn');return dlgPart('.aiEngines')
   }],
-  ['Linear SHAP','Which signal mattered most?',`The largest classifier contribution came from ${lensNames[p.phi.map(Math.abs).indexOf(Math.max(...p.phi.map(Math.abs)))]}. SHAP explains the classifier’s part of the score.`,()=>{openLearn();dialog=$('learn');return dlgPart('.contrib')}],
+  ['Linear SHAP','Which signal mattered most?',`At ${(r.amount/r.mean).toFixed(1)}× usual spending, the amount had the largest effect on the classifier. SHAP measures this contribution in log-odds.`,()=>{openLearn();dialog=$('learn');return dlgPart('.contrib')}],
   ['Engine comparison','Do the engines agree?',`The highest and lowest outputs differ by ${disagreement(p).gap.toFixed(1)} points. We highlight gaps of 40 or more for review.`,()=>{challenge('analyst');dialog=document.querySelector('.lensDialog');return $('gapBlock')}],
   ['Second opinion','Could this be a group booking?','A shared expense could explain the incoming transfers. Verify the recipient and ask the customer before deciding.',()=>{challenge();dialog=document.querySelector('.lensDialog');return dlgPart('.lensCols')}],
-  ['Lenny · explanations','Explain this payment in Hindi','Switch between Hindi, simple English and analyst detail. Each explanation uses the same payment and score.',()=>{challenge('hi');dialog=document.querySelector('.lensDialog');return $('lensCopy')}],
-  ['Simulation lab','What if it were ₹500?',()=>`Changing only the amount moves risk from ${p.hybrid.toFixed(1)} to ${score({...r,amount:500}).hybrid.toFixed(1)}. The ledger stays unchanged.`,()=>{
-   show('lab');$('sim-amount').value=500;simulate();return $('simout')
+  ['Lenny · explanations','Explain this payment in Hindi','Switch languages without changing the score. Lenny uses scripted answers grounded in the selected payment.',()=>{challenge('hi');dialog=document.querySelector('.lensDialog');return $('lensCopy')}],
+  ['Simulation lab','Same ₹500 test. Two different outcomes.',`Case A stays above ${reference}. Case B drops below it. Only the amount changed. Try Original to compare both alerts.`,()=>{
+   dialog=lensDialog('Two lookalike payments')
+   dlgPart('small').textContent='FRAUDLENS / WHAT IF?'
+   dlgPart('.lensBody').innerHTML='<div id="tourCases"></div>'
+   compareCases();return $('tourCases')
   }],
-  ['Performance','Is the extra review worth it?',()=>{const m=metrics(reference),b=DATA.report.rules;return `On 8,356 test payments, hybrid caught ${m.tp-b.tp} more frauds than rules alone and raised ${m.fp-b.fp} more false alarms.`},()=>{show('report');return $('report').querySelector('.columns article')||$('report').querySelector('article')}],
-  ['Financial impact','Put a cost on each alert',()=>`At ${money(fee)} per review and ${recovery}% assumed recovery, this is a hypothetical outcome. No money was recovered.`,()=>{show('report');return $('impactResult')}]
+  ['Performance · PR-AUC','Which method would you choose?',()=>`Hybrid leads on PR-AUC at ${DATA.report.hybrid.auc.toFixed(3)}. At their selected cutoffs, logistic regression caught ${DATA.report.classifier.tp} frauds and hybrid caught ${DATA.report.hybrid.tp}.`,()=>{
+   show('report');$('compareMetric').value='auc';$('compareMetric').onchange();return $('modelBars')
+  }],
+  ['Financial impact','What would 244 reviews cost?',()=>`At ${money(fee)} each, reviews cost ${money(244*fee)}. Recovery is hypothetical. After the tour, ask Lenny “Compare models” or open Case B.`,()=>{show('report');return $('impactResult')}]
  ]
- const durations=[6,6,5,5,5,5,6,5,5,6,6]
+ const durations=[6,5,5,5,5,4,5,5,8,6,6]
  let playing=true,remaining=5000,lastTick=0,voice=null
  function quiet(){
   if(voice){voice=null;speechSynthesis.cancel()}
@@ -147,6 +165,19 @@ function startTour(){
    const mode=$('lensMode')
    mode.selectedIndex=(mode.selectedIndex+1)%3;mode.onchange()
    b.textContent=['Analyst','हिन्दी','English'][mode.selectedIndex]
+  })
+  if(index===8)extra('Original',b=>{
+   const original=b.textContent==='Original'
+   compareCases(original)
+   b.textContent=original?'Try ₹500':'Original'
+   dock.querySelector('h2').textContent=original?'Both payments were flagged':'Same ₹500 test. Two different outcomes.'
+   dock.querySelector('p').textContent=original?'One genuine payment reached review. The label is known in this simulation only.':'Case B falls below the cutoff. The sender used a familiar device and the payee had fewer prior senders.'
+  })
+  if(index===9)extra('Recall',b=>{
+   const select=$('compareMetric')
+   select.value=select.value==='auc'?'recall':'auc';select.onchange()
+   b.textContent=select.value==='auc'?'Recall':'PR-AUC'
+   dock.querySelector('h2').textContent=select.value==='auc'?'PR-AUC across cutoffs':'Recall at validation cutoffs'
   })
   if(index===10)extra('0% recovery',b=>{
    const value=b.textContent.startsWith('0')?0:recovery
@@ -226,6 +257,7 @@ function startTour(){
   current=saved.current;end=saved.end;backStack=saved.backStack;limit=saved.limit;$('cut').value=limit
   hours=saved.hours;zoomed=saved.zoomed;$('zoom').classList.toggle('on',zoomed);$('zoom').textContent=zoomed?'−':'＋';$('mode').value=saved.mode;$('style').value=saved.style
   for(const b of $('ranges').children)b.setAttribute('aria-pressed',+b.dataset.hours===hours)
+  comparisonMetric=saved.comparisonMetric
   show(saved.page)
   for(const id of Object.keys(stash))$(id).replaceChildren(...stash[id])
   $('takeTour').focus({preventScroll:true});window.scrollTo(0,saved.scroll)

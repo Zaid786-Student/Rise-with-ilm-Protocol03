@@ -1,20 +1,28 @@
 # FraudLens AI
 
-Rise_with_ilm · Code Variant PROTOCOL 03 · Round 2 · 19 December 2026
+**Explainable digital payment fraud detection** · Rise_with_ilm · PROTOCOL 03, Round 2 · CV-P03-031
 
-**[Open the live dashboard](https://fraudlens-ai-n205.onrender.com/)** · [Meet Lenny](#meet-lenny) · [Run locally](#run-locally) · [See the results](#what-we-found)
+**[Launch the live dashboard](https://fraudlens-ai-n205.onrender.com/)** · [Compare the cases](#the-two-payments) · [Check the results](#what-we-found) · [Run locally](#run-locally)
 
-Four people send a total of ₹1,50,000 to one account. Ten minutes after the first deposit, the account holder sends ₹1,48,000 to someone they've never paid before.
+## Four people paid in. Ten minutes later, ₹1,48,000 went out.
 
-**Would you flag it?**
+Our first question was **where did the money come from?** Four people sent ₹1,50,000 to one account. The account holder then paid almost all of it to a new recipient. Then we thought about a group trip. What if one friend collected everyone’s share and booked the hotel?
 
-Our first question was **where did the money come from?** Then we thought about someone collecting contributions for a group trip and paying a hotel. The same pattern could make perfect sense.
+We put both possibilities into the simulator. **The model flagged both payments. One was genuine.** That false alarm is the case we most want you to try.
 
-So we built two versions of this payment into our simulation. One is labelled fraud. The other is genuine. Our model flags both. That false alarm is a good place to start exploring FraudLens.
+FraudLens helps payment analysts decide which transfers deserve a closer look. It scores each payment, shows what drove the alert and lets the analyst challenge the result before recording a decision. All accounts are fictional. You can explore the dashboard without signing in or providing a key.
 
-On **8,356 simulated test payments**, FraudLens flagged **141 of 167 frauds**. Compared with rules alone, that meant **18 more frauds caught and 41 more false alarms**. We built the dashboard so an analyst could see what that trade-off looks like, one payment at a time.
+### One minute to try it
 
-**For judges with one minute** — [open FraudLens](https://fraudlens-ai-n205.onrender.com/) and select **60-sec tour**. If you have another minute, compare the two payments below. The genuine one is the harder test.
+[Open FraudLens](https://fraudlens-ai-n205.onrender.com/) and click **60-sec tour**. Lenny introduces the case. Choose **Mute** for a silent walkthrough or pause at any step. Three moments are worth stopping for.
+
+| Try this | What to watch |
+|---|---|
+| **Rewind** the payment history | Follow four deposits into one account. The graph shows the transfers we can observe. Whether the same money went out remains an open question. |
+| Switch between **Original** and **Try ₹500** | Both original payments cross the review cutoff of 27. After the same change, Case A scores **81.56** and Case B scores **17.44**. The ledger stays intact. |
+| Switch the comparison from **PR-AUC** to **Recall** | Hybrid leads across the precision–recall curve. Logistic regression catches two more frauds at the selected cutoffs. |
+
+On **8,356 held-out simulated payments**, the hybrid caught **141 of 167 frauds**. Compared with rules alone, that means **18 more frauds caught** and **41 more false alarms**. We show both numbers because every extra alert takes someone’s time.
 
 ## Try the investigation
 
@@ -23,10 +31,20 @@ On **8,356 simulated test payments**, FraudLens flagged **141 of 167 frauds**. C
 3. Close the network and compare **Case A** with **Case B**. Under **What if?**, change the amount to ₹500 in each case. The original payments stay intact.
 4. Save a review, then choose **Print case / PDF**. The report keeps your decision separate from the model's score and excludes hypothetical changes.
 5. Open **Performance** and move the cutoff from 27 to 50. Watch how many genuine payments leave the queue and how many frauds slip through.
-
 6. Click **Suggested cutoff** to restore 27. Choose **Export alerts as CSV** in Performance. At 27 you’ll get 244 rows. At 50 you’ll get 147. The file covers the full test set, regardless of where replay has paused. It includes component scores and triggered rules, and leaves out analyst notes and ground-truth labels.
 
 The colour button beside the tour switches between four dark themes. Your browser remembers the choice. Risk colours stay consistent.
+
+### Explore the rest of the dashboard
+
+| Workspace | What you can do |
+|---|---|
+| **Monitor** | Replay at 1×, 3× or 10×. Pause, restart, zoom, change the chart window from one hour to seven days, inspect the latest payment, search by account, ID or city, and filter alerts or reviewed payments. |
+| **Investigate** | Compare spending with the sender’s history, follow incoming credits, inspect network neighbours, isolate flagged payments and trace an earlier transfer. Save a decision and notes in this browser, then print a case report. |
+| **How our AI works** | Inspect the three weighted scores, rule points and feature-level SHAP contributions for the selected transfer. |
+| **Lab** | Change payment details, compare the original and simulated risk, and see which signals still keep the transfer above the cutoff. |
+| **Performance** | Inspect the confusion matrix and precision–recall curves, compare four approaches, explore threshold changes, estimate review costs and download alerts. |
+| **Lenny** | Ask about the selected case, request a Hindi explanation, compare methods or navigate by typing a command. Voice controls are optional. |
 
 ## The two payments
 
@@ -67,6 +85,11 @@ You can also open Lenny from the dashboard. Select a payment and try these quest
 | “Could it be genuine?” | Evidence that deserves a second look and something to verify |
 | “SHAP” | The classifier feature with the largest contribution |
 | “जोखिम क्यों?” | A Hindi explanation of the selected payment |
+| “Paise kaha se aaye?” | Recent credits and sender count in Hindi |
+| “Compare models” | The difference between the best PR-AUC and the best recall |
+| “What if the amount was ₹500?” | A fresh score for the selected payment with only the amount changed |
+
+Try “Show suspicious” followed by “Yes” for an explanation, or “Open lab” to test a change. Questions outside the supported topics get a scope reminder. Rephrase with one of the examples above if a question is misunderstood.
 
 [Lenny](site/lenny.js) matches questions to supported topics and reads the selected payment’s data. The trained models calculate the risk score. Lenny uses scripted explanations and has no separate language model or API key. Typing works without a microphone. Speech support and available voices vary by browser. If you choose voice input, your browser may send audio to its speech provider.
 
