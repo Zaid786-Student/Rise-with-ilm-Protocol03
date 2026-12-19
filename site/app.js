@@ -53,6 +53,7 @@ function investigate(){
  const r=rows[current],p=predictions[current],review=reviews[r.id]
  const order=p.phi.map((v,i)=>[v,i]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))
  $('case').innerHTML=`<div class="line">${backStack.length?'<button id="backCase">← Return to case</button>':''}<b>${r.id} · ${stamp(r.t)} · ${r.city} · ${r.method}</b><div>${examples.map((i,k)=>action(i,'Case '+(k?'B':'A'))).join(' ')}</div></div><br>
+ <div class="caseTools"><button id="caseNetwork" class="primary">Explore network ↗</button><button id="printReport">Print case / PDF</button><small>Original payment · saved reviews</small></div>
  <div class="grid">${card('HYBRID RISK',risk(current),'<span id=verdict>'+(p.hybrid>=limit?'Flagged for review':'Below threshold')+'</span>')}${card('CLASSIFIER',p.classifier.toFixed(1),'60% weight')}${card('RULES',p.rules,'25% weight')}${card('ISOLATION',p.isolation.toFixed(1),'15% weight')}</div>
  <div class="columns"><div>${tracePanel(r)}<article class="profile">${radar(r)}<h2>Behaviour profile <small>${r.prior} PRIOR PAYMENTS</small></h2>
  ${[['Usual amount',money(r.mean)],['Current payment',money(r.amount)+' · '+(r.amount/r.mean).toFixed(1)+'×'],['Previous 5 minutes',r.recent+' payments'],['Device',r.new_device?'Unseen':'Familiar / first payment'],['Recipient history',r.reach+' distinct prior senders']].map(([a,b])=>`<div class="line"><span>${a}</span>${b}</div>`).join('')}
@@ -65,6 +66,8 @@ function investigate(){
  <article><h2>Analyst review</h2><select id="status" aria-label="Review outcome"><option>Escalated</option><option>Suspected fraud</option><option>Genuine</option></select><textarea id="note" maxlength="500" placeholder="Record your reasoning">${attr(review?.note||'')}</textarea><button id="save" class="primary">Save review</button> <span id="saved">${review?'Saved locally':''}</span><details><summary>Reveal simulation label</summary>${r.label?'Fraud':'Genuine'}</details></article></div>`
  bindTrace(r)
  bindReport(r,p)
+ $('caseNetwork').onclick=openNetwork
+ $('printReport').onclick=printCase
  if(review)$('status').value=review.status
  function compare(){
   const v=+$('amount').value
@@ -106,6 +109,7 @@ $('speed').onchange=()=>{if(timer){pause();$('play').click()}}
 $('restart').onclick=()=>{pause();clearSlice();$('search').value='';$('filter').value='All payments';end=1;current=0;backStack=[];desk()}
 $('search').oninput=$('filter').onchange=()=>{count=30;list()}
 $('more').onclick=()=>{count+=30;list()}
+$('openMap').onclick=openNetwork
 $('example').onclick=()=>{backStack=[];openCase(examples[0])}
 $('cut').oninput=()=>{limit=+$('cut').value;updateThreshold();if(page==='case')$('amount').oninput();else if(page==='report')report();else if(page==='lab')simulate();else desk()}
 $('reset').onclick=()=>{$('cut').value=27;$('cut').oninput()}

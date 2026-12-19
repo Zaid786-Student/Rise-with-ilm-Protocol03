@@ -1,0 +1,19 @@
+body.previewing> :not(#casePrint){display:none!important}
+#casePrint{color-scheme:light;padding-bottom:20px}
+.paperTools{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;background:#122235;color:#f4f7fe;position:sticky;top:0;z-index:9;flex-wrap:wrap}
+#paperClose{color:white}
+.sheet{box-sizing:border-box;max-width:210mm;margin:16px auto;padding:13mm;background:white;color:#162d40;font:14px/1.45 "Segoe UI",Arial,sans-serif}
+.sheet p{color:#435b6c;font-size:13px}.sheet h1{font-size:28px;margin:16px 0 8px}.sheet h2{font-size:16px;margin:18px 0 8px;color:#075854;break-after:avoid}
+.letterhead,.paperPairs div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.letterhead{color:#08615d;border-bottom:2px solid #08615d;padding-bottom:7px;font-size:12px}.letterhead b{font-size:20px}
+.summaryBox,.paperPairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
+.summaryBox{grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #97b7bb;background:#eef8f7;padding:14px;gap:8px}
+.summaryBox span,.summaryBox strong{display:block;overflow-wrap:anywhere}.summaryBox strong{font-size:17px}
+.paperPairs div{padding:4px 0;border-bottom:1px solid #dce5ed}
+.sheet table{white-space:normal;font-size:13px}
+.sheet th,.sheet td{padding:5px;border-bottom:1px solid #cfdae2;color:#183348;letter-spacing:0}
+.sheet th{font-weight:bold}.sheet tr,.paperNote{break-inside:avoid}
+.paperNote{padding:10px;border-left:3px solid #16726f;background:#f1f6f8;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+@media screen and (max-width:650px){.sheet{padding:14px}.summaryBox{grid-template-columns:1fr 1fr}.paperPairs{grid-template-columns:1fr}.sheet table{font-size:10px;table-layout:fixed;overflow-wrap:anywhere}.sheet th{font-size:10px}}
+@page{size:A4;margin:13mm}
+@media print{body.previewing{background:white!important;margin:0}#casePrint{padding:0}.paperTools{display:none}.sheet{padding:0;margin:0;width:100%;font-size:10pt;print-color-adjust:exact}.sheet+.sheet{break-before:page}.sheet h2{margin:12px 0 6px}.sheet td,.sheet th{padding:4px}.sheet p{font-size:9pt}}

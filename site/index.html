@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FraudLens AI · Investigation desk</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="monitor.css"></head>
+<title>FraudLens AI · Investigation desk</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="monitor.css"><link rel="stylesheet" href="network.css"><link rel="stylesheet" href="print.css"></head>
 <body><header><div class="logo"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><circle cx="17" cy="17" r="13"/><path d="M26 26L37 37M6 18h7l3-7 4 13 3-6h6"/></svg>FraudLens <em>AI</em></div>
 <nav><button class="active" data-page="desk">Monitor</button><button data-page="case">Investigate</button><button data-page="report">Performance</button><button data-page="lab">Lab</button></nav>
 <small>● &nbsp; SIMULATED INR</small></header>
 <main>
 <div class="top"><div><small>RISK OPERATIONS &nbsp; / &nbsp; <span id="sectionNo">01</span></small><h1 id="title">Payment monitor</h1></div>
-<div class="controls"><button id="example">Trace ₹1,48,000 ↗</button><button id="play" class="primary">▶ Resume replay</button><select id="speed" aria-label="Replay speed"><option value="1500">1×</option><option value="500">3×</option><option value="150">10×</option></select></div></div>
+<div class="controls"><button id="example">Trace ₹1,48,000 ↗</button><button id="openMap">Network</button><button id="play" class="primary">▶ Resume replay</button><select id="speed" aria-label="Replay speed"><option value="1500">1×</option><option value="500">3×</option><option value="150">10×</option></select></div></div>
 <div class="threshold"><label for="cut" title="Scores at or above this value enter review. Test metrics cover all 8,356 payments.">Alert threshold &nbsp;<b id="level">27</b></label><input type="range" min="1" max="100" value="27" id="cut"><span id="effect"></span><button id="reset">Reset</button></div>
 <section id="desk">
 <div class="top scope"><div class="controls" id="ranges" aria-label="Monitor time range">
@@ -31,4 +31,4 @@
 </section>
 <section id="case" hidden></section><section id="report" hidden></section>
 <section id="lab" hidden></section><footer>Rise_with_ilm &nbsp; / &nbsp; CV-P03-031 &nbsp; · &nbsp; Synthetic data only. Scores prioritize manual review. No payments are blocked.</footer>
-</main><script src="ledger.js"></script><script src="model.js"></script><script src="trace.js"></script><script src="performance.js"></script><script src="lab.js"></script><script src="app.js"></script><script src="monitor.js"></script></body></html>
+</main><script src="ledger.js"></script><script src="model.js"></script><script src="trace.js"></script><script src="performance.js"></script><script src="lab.js"></script><script src="network.js"></script><script src="print.js"></script><script src="app.js"></script><script src="monitor.js"></script></body></html>
