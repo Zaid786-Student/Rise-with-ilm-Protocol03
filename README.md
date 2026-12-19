@@ -2,7 +2,7 @@
 
 Rise_with_ilm · Code Variant PROTOCOL 03 · Round 2 · 19 December 2026
 
-**[Open the live dashboard](https://fraudlens-ai-n205.onrender.com/)** · [Run locally](#run-locally) · [See the results](#what-we-found)
+**[Open the live dashboard](https://fraudlens-ai-n205.onrender.com/)** · [Meet Lenny](#meet-lenny) · [Run locally](#run-locally) · [See the results](#what-we-found)
 
 Four people send a total of ₹1,50,000 to one account. Ten minutes after the first deposit, the account holder sends ₹1,48,000 to someone they've never paid before.
 
@@ -11,6 +11,8 @@ Four people send a total of ₹1,50,000 to one account. Ten minutes after the fi
 Our first question was **where did the money come from?** Then we thought about someone collecting contributions for a group trip and paying a hotel. The same pattern could make perfect sense.
 
 So we built two versions of this payment into our simulation. One is labelled fraud. The other is genuine. Our model flags both. That false alarm is a good place to start exploring FraudLens.
+
+On **8,356 simulated test payments**, FraudLens flagged **141 of 167 frauds**. Compared with rules alone, that meant **18 more frauds caught and 41 more false alarms**. We built the dashboard so an analyst could see what that trade-off looks like, one payment at a time.
 
 ## Try the investigation
 
@@ -47,6 +49,46 @@ flowchart LR
 | Decision at cutoff 27 | Correct alert | False alarm |
 
 The smaller payment still triggers an alert in Case A. The device is unfamiliar and 95 different accounts have previously paid the recipient. In Case B, changing the amount alone brings the score below the cutoff. This comparison tells us how the model responds to the evidence. It cannot tell us why someone sent the money.
+
+## Meet Lenny
+
+Start the **60-sec tour** to follow one payment from the first alert to the cost of reviewing it. Lenny introduces the case aloud on supported browsers. Use **Mute** to keep watching silently, or **Listen** to pause and hear a step. Try **Rewind** when the incoming payments appear.
+
+You can also open Lenny from the dashboard. Select a payment and try these questions in order.
+
+| Ask Lenny | What to look for |
+|---|---|
+| “Why this score?” | How the payment compares with the sender’s usual spending |
+| “Incoming funds” | How much arrived recently and from how many senders |
+| “Could it be genuine?” | Evidence that deserves a second look and something to verify |
+| “SHAP” | The classifier feature with the largest contribution |
+| “जोखिम क्यों?” | A Hindi explanation of the selected payment |
+
+[Lenny](site/lenny.js) matches questions to supported topics and reads the selected payment’s data. The trained models calculate the risk score. Lenny uses scripted explanations and has no separate language model or API key. Typing works without a microphone. Speech support and available voices vary by browser. If you choose voice input, your browser may send audio to its speech provider.
+
+## Five ways to question an alert
+
+The most interesting case for us was the genuine payment that scored **88.71**. If we were reviewing it, we’d want to know what the alert left out.
+
+1. **Challenge AI Decision.** Compare the rules that fired with evidence in the sender’s favour. For Case B, the device was familiar. We’d still ask what the transfer was for and confirm the intended recipient.
+2. **Time Machine.** Step through incoming and outgoing transfers up to the selected payment. Jump to the first outgoing alert at the current cutoff. This is the first one visible in the replay window. Earlier history still contributes to the features.
+3. **Model disagreement.** Compare the three unweighted scores. We highlight a spread of at least 40 points between the highest and lowest. At cutoff 27, **176 of 244 alerts** met that condition. It’s a prompt to inspect the components. The spread doesn’t measure confidence.
+4. **Three explanation modes.** Switch between simple English, Hindi and analyst detail. The analyst view shows weighted points and the strongest SHAP contribution. Changing the wording leaves the decision untouched.
+5. **Financial impact simulator.** On **Performance**, change the review cost or assumed recovery rate. Try 0% recovery to see what the review queue would cost even if nobody recovered any money.
+
+```mermaid
+flowchart TD
+    A["Open a flagged payment"] --> B["Time Machine and transfer network"]
+    A --> C["Rules, SHAP and model disagreement"]
+    B --> D["Challenge the alert"]
+    C --> D
+    D --> E["Check an alternative in the simulation lab"]
+    E --> F["Record a human decision on the original case"]
+    F --> G["Print the investigation report"]
+    L["Lenny explains the selected payment"] -.-> D
+    H["All held-out payments"] --> I["Change the alert cutoff"]
+    I --> J["Compare missed fraud, false alarms and review costs"]
+```
 
 ## How a payment gets scored
 
@@ -99,7 +141,7 @@ We generated 50,220 fictional payments over 90 days with a fixed random seed of 
 | Days 61–75 | 8,338 | 167 | Choose a cutoff for each approach |
 | Days 76–90 | 8,356 | 167 | Evaluate both approaches and replay payments |
 
-We assumed that missing one fraud costs as much as reviewing five false alarms. We chose the cutoff that minimized that cost on the validation period. This is a demo assumption, not an estimate of a bank's actual costs.
+We assumed that missing one fraud costs as much as reviewing five false alarms. We chose the cutoff that minimized that cost on the validation period. We chose that ratio for the demo. A bank would need its own cost estimates.
 
 | Held-out result | Rules only | Hybrid |
 |---|---:|---:|
@@ -116,6 +158,18 @@ We assumed that missing one fraud costs as much as reviewing five false alarms. 
 **The hybrid caught 18 more frauds and raised 41 more false alarms.** An analyst would review 59 extra payments. Recall improved, while precision and F1 fell. Under our assumed costs, the total fell from 282 to 233 cost units.
 
 At a hybrid cutoff of 50, only 147 payments enter the queue. False alarms fall to 36, but missed frauds rise to 56. The slider lets you explore that trade-off without retraining. PR-AUC stays fixed because it summarizes the entire precision–recall curve. We group tied scores and use trapezoidal integration.
+
+### What would 244 reviews cost?
+
+At cutoff 27, the simulated payments labelled as fraud that reached the queue totalled **₹22,86,995**. We can measure that amount because this test ledger has labels. We can only make assumptions about what an investigator might recover.
+
+| Simulator calculation | Amount |
+|---|---:|
+| 244 reviews at ₹50 each | ₹12,200 |
+| Hypothetical recovery at 50%, rounded to rupees | ₹11,43,498 |
+| Hypothetical recovery after review costs | ₹11,31,298 |
+
+**No money changed hands.** This scenario excludes overhead, chargebacks and the inconvenience of a false alarm. The simulator charges for every review. The validation calculation above uses a different unit and penalizes missed frauds and false alarms.
 
 ## Run locally
 
@@ -145,6 +199,12 @@ node verify.cjs
 - [site/model.js](site/model.js) scores payments in the browser. [verify.cjs](verify.cjs) compares all 8,356 scores, both confusion matrices and both PR areas with the Python export.
 
 The [Render configuration](render.yaml) runs `node verify.cjs` and publishes the `site` directory. The frontend uses JavaScript, CSS and SVG. Training happens offline. Replay does not retrain the model.
+
+### Where to look in the code
+
+- [Investigation tools](site/insights.js) build the timeline, compare evidence, explain scores and calculate the financial scenario.
+- [Transfer network](site/network.js) and [simulation lab](site/lab.js) let you follow payments and test changes.
+- [Guided tour](site/guide.js) walks through the example. [Lenny](site/lenny.js) handles chat and voice controls.
 
 ## Limits of the prototype
 
